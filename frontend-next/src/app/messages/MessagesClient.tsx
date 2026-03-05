@@ -12,6 +12,7 @@ interface MessagesClientProps {
 }
 
 export function MessagesClient({ initialData }: MessagesClientProps) {
+  console.log("Initial messages data:", initialData);
   const router = useRouter();
   const searchParams = useSearchParams();
   const { isAuthenticated } = useAuth();
@@ -22,6 +23,16 @@ export function MessagesClient({ initialData }: MessagesClientProps) {
   const [error, setError] = useState<string | null>(null);
   const [isSubmittingMessage, setIsSubmittingMessage] = useState(false);
   const [showNewMessageForm, setShowNewMessageForm] = useState(false);
+  const [hasLoadedPersonalData, setHasLoadedPersonalData] = useState(false);
+
+  // 當用戶登入狀態確定後，獲取包含收藏狀態的數據
+  useEffect(() => {
+    if (isAuthenticated && !hasLoadedPersonalData) {
+      const currentPageFromUrl = parseInt(searchParams.get("page") || "1", 10);
+      fetchMessagesForPage(currentPageFromUrl, true);
+      setHasLoadedPersonalData(true);
+    }
+  }, [isAuthenticated, hasLoadedPersonalData, searchParams]);
 
   // 監聽 URL 參數變化，同步獲取數據
   useEffect(() => {
@@ -34,9 +45,15 @@ export function MessagesClient({ initialData }: MessagesClientProps) {
   }, [searchParams, pagination.currentPage]);
 
   // 獲取指定頁面的數據
-  const fetchMessagesForPage = async (page: number) => {
+  const fetchMessagesForPage = async (
+    page: number,
+    isInitialPersonalLoad: boolean = false,
+  ) => {
     try {
-      setIsRefreshing(true);
+      // 只有在非初始個人化載入時才顯示刷新狀態，避免閃爍
+      if (!isInitialPersonalLoad) {
+        setIsRefreshing(true);
+      }
       setError(null);
 
       const response = await messagesApi.getMessages({
@@ -52,7 +69,9 @@ export function MessagesClient({ initialData }: MessagesClientProps) {
       console.error("Failed to fetch messages for page:", err);
       setError(err instanceof Error ? err.message : "获取数据失败");
     } finally {
-      setIsRefreshing(false);
+      if (!isInitialPersonalLoad) {
+        setIsRefreshing(false);
+      }
     }
   };
 

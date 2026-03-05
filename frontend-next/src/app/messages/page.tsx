@@ -9,7 +9,7 @@ interface MessagesPageProps {
 }
 
 const PAGE_SIZE = 5; // 每頁顯示的消息數量
-// 服务器端數據獲取函數 - 使用 ISG
+// 服务器端數據獲取函數 - 使用 ISG (不包含個人化數據)
 async function getMessages(
   page: number = 1,
   limit: number = PAGE_SIZE,

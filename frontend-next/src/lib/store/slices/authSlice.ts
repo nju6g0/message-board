@@ -70,6 +70,8 @@ export const loginUser = createAsyncThunk(
       // Store token in localStorage for persistence
       if (data.token) {
         localStorage.setItem("authToken", data.token);
+        // Also set cookie for server-side rendering
+        document.cookie = `token=${data.token}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=lax`;
       }
 
       return data;
@@ -90,6 +92,8 @@ export const registerUser = createAsyncThunk(
       // Store token in localStorage for persistence
       if (data.token) {
         localStorage.setItem("authToken", data.token);
+        // Also set cookie for server-side rendering
+        document.cookie = `token=${data.token}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=lax`;
       }
 
       return data;
@@ -107,13 +111,19 @@ export const logoutUser = createAsyncThunk(
     try {
       await authApi.logout();
 
-      // Clear token from localStorage
+      // Clear token from localStorage and cookie
       localStorage.removeItem("authToken");
+      localStorage.removeItem("userData");
+      // Clear cookie
+      document.cookie = "token=; path=/; expires=Thu, 01 Jan 1970 00:00:01 GMT";
 
       return true;
     } catch (error) {
       // Even if API call fails, clear local token
       localStorage.removeItem("authToken");
+      localStorage.removeItem("userData");
+      // Clear cookie
+      document.cookie = "token=; path=/; expires=Thu, 01 Jan 1970 00:00:01 GMT";
 
       return rejectWithValue(
         error instanceof Error ? error.message : "Logout failed",
@@ -193,9 +203,11 @@ const authSlice = createSlice({
       state.isAuthenticated = true;
       state.error = null;
 
-      // Store token in localStorage
+      // Store token in localStorage and cookie
       if (typeof window !== "undefined") {
         localStorage.setItem("authToken", action.payload.token);
+        // Also set cookie for server-side rendering
+        document.cookie = `token=${action.payload.token}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=lax`;
       }
     },
     clearAuth: (state) => {
@@ -204,10 +216,13 @@ const authSlice = createSlice({
       state.isAuthenticated = false;
       state.error = null;
 
-      // Clear token and user data from localStorage
+      // Clear token and user data from localStorage and cookie
       if (typeof window !== "undefined") {
         localStorage.removeItem("authToken");
         localStorage.removeItem("userData");
+        // Clear cookie
+        document.cookie =
+          "token=; path=/; expires=Thu, 01 Jan 1970 00:00:01 GMT";
       }
     },
     clearError: (state) => {
@@ -232,7 +247,7 @@ const authSlice = createSlice({
         state.isAuthenticated = true;
         state.error = null;
 
-        // 同步保存到 localStorage
+        // 同步保存到 localStorage 和 cookie
         if (typeof window !== "undefined") {
           localStorage.setItem("authToken", action.payload.token);
           localStorage.setItem(
@@ -242,6 +257,8 @@ const authSlice = createSlice({
               username: action.payload.username,
             }),
           );
+          // Also set cookie for server-side rendering
+          document.cookie = `token=${action.payload.token}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=lax`;
         }
       })
       .addCase(loginUser.rejected, (state, action) => {
@@ -267,7 +284,7 @@ const authSlice = createSlice({
         state.isAuthenticated = true;
         state.error = null;
 
-        // 同步保存到 localStorage
+        // 同步保存到 localStorage 和 cookie
         if (typeof window !== "undefined") {
           localStorage.setItem("authToken", action.payload.token);
           localStorage.setItem(
@@ -277,6 +294,8 @@ const authSlice = createSlice({
               username: action.payload.username,
             }),
           );
+          // Also set cookie for server-side rendering
+          document.cookie = `token=${action.payload.token}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=lax`;
         }
       })
       .addCase(registerUser.rejected, (state, action) => {
