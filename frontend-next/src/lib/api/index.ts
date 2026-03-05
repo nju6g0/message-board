@@ -2,7 +2,7 @@
 export { apiClient, apiRequest, ApiError } from "./config";
 export { authApi } from "./auth";
 export { messagesApi } from "./messages";
-// export { bookmarksApi } from "./bookmarks"; // 暫時註解，稍後實作
+export { bookmarksApi } from "./bookmarks";
 
 export type { LoginCredentials, RegisterData, AuthResponse } from "./auth";
 
@@ -15,4 +15,4 @@ export type {
   AddReplyData,
 } from "./messages";
 
-// export type { Bookmark, BookmarksResponse } from "./bookmarks"; // 暫時註解，稍後實作
+export type { Bookmark, BookmarksResponse } from "./bookmarks";

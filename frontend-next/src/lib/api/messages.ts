@@ -81,6 +81,24 @@ export const messagesApi = {
     });
   },
 
+  // Get related messages (messages related to the authenticated user)
+  getRelatedMessages: async (
+    filters: { page?: number; limit?: number } = {},
+  ): Promise<MessagesResponse> => {
+    const params = new URLSearchParams();
+
+    if (filters.page) params.append("page", filters.page.toString());
+    if (filters.limit) params.append("limit", filters.limit.toString());
+
+    const query = params.toString();
+    const url = query ? `/messages/related?${query}` : "/messages/related";
+
+    return apiRequest<MessagesResponse>({
+      method: "GET",
+      url: url,
+    });
+  },
+
   // Get single message
   getMessageById: async (messageId: string): Promise<Message> => {
     return apiRequest<Message>({

@@ -29,7 +29,9 @@ export function Navbar() {
       {isAuthenticated && user ? (
         <div className="flex items-center gap-3">
           <span className="text-body text-text-secondary">{user.username}</span>
-          <Avatar src={undefined} alt={user.username} size="md" />
+          <Link href="/profile" className="hover:opacity-80 transition-opacity">
+            <Avatar src={undefined} alt={user.username} size="md" />
+          </Link>
           <button
             onClick={() => logout()}
             className="ml-2 text-sm text-text-secondary hover:text-primary-green transition-colors"
