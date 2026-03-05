@@ -1,0 +1,50 @@
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply font-outfit bg-page-bg text-text-primary;
+  }
+}
+
+@layer components {
+  /* Button Variants */
+  .btn-primary {
+    @apply h-[52px] px-6 bg-primary-green text-white font-semibold text-body-lg rounded-DEFAULT
+           hover:bg-dark-green transition-colors duration-200
+           flex items-center justify-center;
+  }
+
+  .btn-secondary {
+    @apply h-10 px-6 bg-card-surface text-text-secondary font-medium text-body-sm rounded-sm
+           border border-border-subtle
+           hover:border-border-strong transition-colors duration-200
+           flex items-center justify-center;
+  }
+
+  /* Input Styles */
+  .input-field {
+    @apply w-full h-12 px-4 bg-elevated-surface border border-border-subtle rounded-DEFAULT
+           text-body text-text-primary placeholder:text-text-tertiary
+           focus:outline-none focus:border-primary-green transition-colors duration-200;
+  }
+
+  .textarea-field {
+    @apply w-full min-h-[100px] p-4 bg-elevated-surface border border-border-subtle rounded-DEFAULT
+           text-body-sm text-text-primary placeholder:text-text-tertiary
+           focus:outline-none focus:border-primary-green transition-colors duration-200
+           resize-none;
+  }
+
+  /* Card Styles */
+  .card {
+    @apply bg-card-surface rounded-md shadow p-5;
+  }
+
+  .card-elevated {
+    @apply bg-card-surface rounded-lg shadow-elevated p-10;
+  }
+}

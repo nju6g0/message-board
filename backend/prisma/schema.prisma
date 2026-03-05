@@ -1,0 +1,66 @@
+// Prisma schema for message board system
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  userId       String    @id @default(uuid()) @map("user_id")
+  username     String    @unique @db.VarChar(20)
+  email        String    @unique @db.VarChar(255)
+  passwordHash String    @map("password_hash") @db.VarChar(255)
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+  
+  messages     Message[] @relation("MessageAuthor")
+  taggedIn     Message[] @relation("TaggedUser")
+  bookmarks    Bookmark[]
+  
+  @@map("users")
+}
+
+model Message {
+  messageId     String    @id @default(uuid()) @map("message_id")
+  userId        String?   @map("user_id")
+  parentId      String?   @map("parent_id")
+  taggedUserId  String?   @map("tagged_user_id")
+  content       String    @db.Text
+  nickname      String    @db.VarChar(50)
+  isAnonymous   Boolean   @default(false) @map("is_anonymous")
+  isPrivate     Boolean   @default(false) @map("is_private")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  
+  user          User?     @relation("MessageAuthor", fields: [userId], references: [userId], onDelete: SetNull)
+  parent        Message?  @relation("MessageReplies", fields: [parentId], references: [messageId], onDelete: Cascade)
+  replies       Message[] @relation("MessageReplies")
+  taggedUser    User?     @relation("TaggedUser", fields: [taggedUserId], references: [userId], onDelete: SetNull)
+  bookmarks     Bookmark[]
+  
+  @@index([createdAt(sort: Desc)])
+  @@index([userId])
+  @@index([parentId])
+  @@index([taggedUserId])
+  @@index([isPrivate, createdAt(sort: Desc)])
+  @@map("messages")
+}
+
+model Bookmark {
+  bookmarkId String   @id @default(uuid()) @map("bookmark_id")
+  userId     String   @map("user_id")
+  messageId  String   @map("message_id")
+  createdAt  DateTime @default(now()) @map("created_at")
+  
+  user       User     @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  message    Message  @relation(fields: [messageId], references: [messageId], onDelete: Cascade)
+  
+  @@unique([userId, messageId])
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([messageId])
+  @@map("bookmarks")
+}
